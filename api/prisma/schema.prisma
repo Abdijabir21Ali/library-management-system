@@ -4,6 +4,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  
 }
 
 enum Role {
@@ -12,11 +13,11 @@ enum Role {
 }
 
 model User {
-  id       Int    @id @default(autoincrement())
-  email    String @unique
-  name     String
+  id    Int    @id @default(autoincrement())
+  email String @unique
+  name  String
   password String
-  role     Role   @default(PATRON)
+  role  Role   @default(PATRON)
 }
 
 model Genre {
@@ -35,4 +36,48 @@ model Book {
   availableCopies Int    @default(1)
   genreId         Int
   genre           Genre  @relation(fields: [genreId], references: [id])
+}
+enum BorrowStatus {
+  REQUESTED
+  APPROVED
+  BORROWED
+  RETURNED
+  OVERDUE
+  CANCELLED
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model BorrowRequest {
+  id          Int          @id @default(autoincrement())
+  userId      Int
+  bookId      Int
+  bookTitle   String
+  bookAuthor  String
+  status      BorrowStatus @default(REQUESTED)
+  requestDate DateTime     @default(now())
+  dueDate     DateTime?
+  returnDate  DateTime?
+  fineAmount  Float        @default(0)
+}
+
+model Space {
+  id       Int       @id @default(autoincrement())
+  name     String
+  capacity Int
+  bookings Booking[]
+}
+
+model Booking {
+  id        Int           @id @default(autoincrement())
+  spaceId   Int
+  userId    Int
+  date      DateTime
+  startTime String
+  endTime   String
+  status    BookingStatus @default(CONFIRMED)
+  space     Space         @relation(fields: [spaceId], references: [id])
 }

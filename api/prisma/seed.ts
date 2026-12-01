@@ -93,3 +93,18 @@ main()
     process.exit(1);
   })
   .finally(() => prisma.$disconnect());
+// Ensure spaces are seeded
+async function seedSpaces() {
+  const count = await prisma.space.count();
+  if (count === 0) {
+    await prisma.space.createMany({
+      data: [
+        { name: 'Room A', capacity: 4 },
+        { name: 'Room B', capacity: 6 },
+        { name: 'Quiet Zone', capacity: 2 },
+      ],
+    });
+    console.log('Seeded 3 Study Spaces');
+  }
+}
+seedSpaces();
